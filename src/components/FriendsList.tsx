@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { UserPlus, Pin, PinOff, Search, Trash2, X } from 'lucide-react';
+import { UserPlus, Pin, PinOff, Search, Trash2 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, arrayMove, useSortable } from '@dnd-kit/sortable';
@@ -70,7 +70,7 @@ export function FriendsList() {
 	const filtered = useMemo(() => {
 		const q = query.trim();
 		return friends.filter((f) => {
-			const matchesQuery = q ? f.nickname.includes(q) || f.status.includes(q as any) : true;
+			const matchesQuery = q ? f.nickname.includes(q) || f.status.includes(q as typeof f.status) : true;
 			const matchesStatus = statusFilter === 'all' ? true : f.status === statusFilter;
 			return matchesQuery && matchesStatus;
 		});
@@ -87,7 +87,7 @@ export function FriendsList() {
 		setFriends((prev) => prev.map((f) => (f.id === id ? { ...f, memo } : f)));
 	}
 
-	function onDragEnd(event: any) {
+	function onDragEnd(event: { active: { id: string }; over: { id: string } | null }) {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
 		setFriends((prev) => {
