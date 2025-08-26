@@ -7,6 +7,7 @@ import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from 
 import { SortableContext, verticalListSortingStrategy, arrayMove, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { StatusBadge, type AvailabilityStatus } from './StatusBadge';
+import type { DragEndEvent } from '@dnd-kit/core';
 
 export type Friend = {
 	id: string;
@@ -87,13 +88,14 @@ export function FriendsList() {
 		setFriends((prev) => prev.map((f) => (f.id === id ? { ...f, memo } : f)));
 	}
 
-	function onDragEnd(event: { active: { id: string }; over: { id: string } | null }) {
+	function onDragEnd(event: DragEndEvent) {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
 		setFriends((prev) => {
 			const list = [...prev];
-			const activeIndex = list.findIndex((f) => f.id === active.id);
-			const overIndex = list.findIndex((f) => f.id === over.id);
+			const activeIndex = list.findIndex((f) => f.id === String(active.id));
+			const overIndex = list.findIndex((f) => f.id === String(over.id));
+			if (activeIndex === -1 || overIndex === -1) return prev;
 			const dragged = list[activeIndex];
 			const willUnpin = dragged.pinned && !list[overIndex].pinned;
 			if (willUnpin) dragged.pinned = false;
