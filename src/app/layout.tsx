@@ -1,12 +1,16 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { Header } from '../components/Header';
-import { SettingsDialog } from '../components/SettingsDialog';
+import Header from '../components/Header';
+import SettingsDialog from '../components/SettingsDialog';
+import { AuthProvider } from '../contexts/AuthContext';
 
 export const metadata: Metadata = {
 	title: '電話アポ',
 	description: '自分とフレンドの電話対応可否を共有する',
 	manifest: '/manifest.json',
+};
+
+export const viewport: Viewport = {
 	themeColor: '#34C759',
 };
 
@@ -17,9 +21,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 				{/* dark mode removed */}
 			</head>
 			<body className="min-h-full text-neutral-900">
-				<Header />
-				<main className="mx-auto max-w-screen-2xl p-4">{children}</main>
-				<SettingsDialog />
+				<AuthProvider>
+					{children}
+					<SettingsDialog />
+				</AuthProvider>
 			</body>
 		</html>
 	);
